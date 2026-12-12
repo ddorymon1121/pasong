@@ -806,7 +806,7 @@ document.addEventListener('touchend', (e) => {
     var cvRatio = avgPct > 0 ? stdDevPct / avgPct : 1;
 
     var sampleFactor = clamp((count - 2) / 6, 0, 1);
-    var uniformityRatio = clamp(1 - cvRatio / 0.78, 0, 1) * sampleFactor;
+    var uniformityRatio = clamp(1 - cvRatio / 0.80, 0, 1) * sampleFactor;
     var uniformityPct = Math.round(uniformityRatio * 100);
     var uniScore = Math.round(uniformityRatio * 50 * 10) / 10;
 
