@@ -1,0 +1,1595 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>파자르기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root {
+  --bg: #f7f8f3;
+  --panel: #ffffff;
+  --line: #e4e7de;
+  --ink: #222723;
+  --mute: #747e77;
+  --leaf: #6db332;
+  --leaf-hover: #5c9e26;
+  --chili: #e65339;
+  --amber: #e59819;
+  --font-d: 'Do Hyeon', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-b: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+}
+body {
+  margin: 0;
+  font-family: var(--font-b);
+  font-size: 14px;
+  padding-block: 16px 26px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 460px;
+  margin: 0 auto;
+}
+header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+h1 {
+  font: 400 32px/1.1 var(--font-d);
+  margin: 0;
+  color: var(--leaf);
+  letter-spacing: .01em;
+}
+.sub {
+  margin: 0;
+  color: var(--mute);
+  font-size: 13px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 12px 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 2px 10px;
+  box-shadow: 0 2px 8px rgba(34, 39, 35, 0.025);
+}
+.stats > div {
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  text-align: center;
+}
+.stats > div + div {
+  border-left: 1px solid var(--line);
+}
+.k {
+  font-size: 11.5px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.v {
+  font: 400 22px/1.05 var(--font-d);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.v.good { color: var(--leaf); }
+.v.warn { color: var(--amber); }
+
+.stage {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(34, 39, 35, 0.045);
+  line-height: 0;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 420 / 560;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: var(--ink);
+  line-height: 1.5;
+  text-align: center;
+}
+.overlay h2 {
+  font: 400 32px/1.1 var(--font-d);
+  margin: 0;
+  color: var(--ink);
+}
+.rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 14.5px;
+  text-align: left;
+  color: var(--ink);
+}
+.rules li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.rules li::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--leaf);
+  transform: translateY(-1px);
+}
+.btn {
+  font: 400 22px/1 var(--font-d);
+  color: #ffffff;
+  background: var(--leaf);
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 32px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(109, 179, 50, 0.28);
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.btn:hover { background: var(--leaf-hover); }
+.btn:active { transform: scale(0.98); }
+.btn:focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px; }
+
+.result {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 22px 16px 16px;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.99) 86%, rgba(255, 255, 255, 0));
+  display: grid;
+  gap: 10px;
+  line-height: 1.35;
+  text-align: center;
+  animation: rise .4s ease-out both;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.score-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.score-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mute);
+  letter-spacing: 0.04em;
+}
+.score-big {
+  font: 400 84px/.88 var(--font-d);
+  color: var(--leaf);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 14px rgba(109, 179, 50, 0.16);
+}
+.score-big small {
+  font-size: 24px;
+  color: var(--mute);
+  margin-left: 2px;
+}
+.rank {
+  font: 400 22px/1.15 var(--font-d);
+  color: var(--ink);
+  margin-top: 2px;
+}
+.detail {
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.b-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 8px 10px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.b-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.b-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.b-pts {
+  font: 400 19px/1 var(--font-d);
+  color: var(--leaf);
+  font-variant-numeric: tabular-nums;
+}
+.b-pts small {
+  font-size: 12px;
+  color: var(--mute);
+}
+.b-sub {
+  font-size: 11.5px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.dist-wrap {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 8px 5px;
+}
+.dist-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--mute);
+  margin-bottom: 4px;
+}
+.dist-bars {
+  height: 28px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.dist-bars i {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px 2px 0 0;
+  min-height: 3px;
+}
+.note {
+  font-size: 12px;
+  color: var(--chili);
+  font-weight: 700;
+}
+.res-btn {
+  display: flex;
+}
+.res-btn .btn {
+  width: 100%;
+  font-size: 21px;
+  padding: 12px 20px;
+}
+.hint {
+  margin: 10px 2px 0;
+  color: var(--mute);
+  font-size: 12.5px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <header>
+    <h1>파자르기</h1>
+    <p class="sub">내 페이스대로 최대한 잘게, 일정한 두께로 썰어보세요</p>
+  </header>
+
+  <div class="stats" role="status">
+    <div><span class="k">조각 수</span><span class="v" id="hCount">0조각</span></div>
+    <div><span class="k">직전 비율</span><span class="v" id="hLast">—</span></div>
+    <div><span class="k">최고 점수</span><span class="v" id="hBest">—</span></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="cv" aria-label="1인칭 시점으로 대파를 잘게 일정하게 썰어내는 게임 화면"></canvas>
+
+    <div class="overlay" id="start">
+      <h2>파자르기</h2>
+      <ul class="rules">
+        <li>화면을 탭해 내 리듬대로 대파를 썰어요</li>
+        <li><strong>최대한 잘게</strong> + <strong>일정한 간격</strong>일수록 고득점</li>
+        <li>잘린 조각의 비율(%)이 실시간으로 표시돼요</li>
+        <li>다 썬 파는 따끈한 국밥 위에 소복하게 올라가요</li>
+      </ul>
+      <button class="btn" id="btnStart" type="button">자르기 시작</button>
+    </div>
+
+    <div class="result" id="result" hidden>
+      <div class="score-hero">
+        <span class="score-label">최종 칼질 점수</span>
+        <div class="score-big"><span id="rScore">0</span><small>점</small></div>
+        <div class="rank" id="rRank"></div>
+        <div class="detail" id="rDetail"></div>
+      </div>
+
+      <div class="breakdown">
+        <div class="b-card">
+          <div class="b-top">
+            <span class="b-title">잘게 썰기</span>
+            <span class="b-pts"><span id="bThinPts">0</span><small>/50</small></span>
+          </div>
+          <div class="b-sub" id="bThinSub">평균 비율 —</div>
+        </div>
+        <div class="b-card">
+          <div class="b-top">
+            <span class="b-title">일정한 두께</span>
+            <span class="b-pts"><span id="bUniPts">0</span><small>/50</small></span>
+          </div>
+          <div class="b-sub" id="bUniSub">일정함 —</div>
+        </div>
+      </div>
+
+      <div class="dist-wrap">
+        <div class="dist-head">
+          <span>조각별 비율 분포 (<span id="rCount">0</span>조각)</span>
+          <span id="rAvgLine">평균 —</span>
+        </div>
+        <div class="dist-bars" id="rBars"></div>
+      </div>
+
+      <div class="note" id="rNote" hidden></div>
+      <div class="res-btn"><button class="btn" id="btnAgain" type="button">다시 자르기</button></div>
+    </div>
+  </div>
+
+  <p class="hint">화면을 탭하거나 스페이스바를 눌러 내 리듬대로 썰어보세요.</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- constants & canvas setup ---------- */
+  var W = 420, H = 560;
+  var K = 152;              // Fixed 1st-person knife X position
+  var CY = 216;             // Scallion centerline Y
+  var TH = 28;              // Base scallion thickness
+  var L = 480;              // Comfortable scallion length in px
+  var V = 180;              // Smooth conveyor speed (px/s)
+  var MIN_SLICE = 3.2;      // Minimum slice width in px
+  var BG = '#ffffff';
+  var BOARD = { x: 14, y: 94, w: 392, h: 254 };
+  var RIM_Y = 186;
+  var TAU = Math.PI * 2;
+
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = W * dpr;
+  cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  var elStart = document.getElementById('start');
+  var elResult = document.getElementById('result');
+  var elCountHud = document.getElementById('hCount');
+  var elLastHud = document.getElementById('hLast');
+  var elBestHud = document.getElementById('hBest');
+  var elScore = document.getElementById('rScore');
+  var elRank = document.getElementById('rRank');
+  var elDetail = document.getElementById('rDetail');
+  var elThinPts = document.getElementById('bThinPts');
+  var elThinSub = document.getElementById('bThinSub');
+  var elUniPts = document.getElementById('bUniPts');
+  var elUniSub = document.getElementById('bUniSub');
+  var elCount = document.getElementById('rCount');
+  var elAvgLine = document.getElementById('rAvgLine');
+  var elBars = document.getElementById('rBars');
+  var elNote = document.getElementById('rNote');
+
+  var FONT = '"Do Hyeon", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+
+  /* ---------- helpers ---------- */
+  function clamp(v, a, b) {
+    return Math.max(a, Math.min(b, v));
+  }
+
+  function rr(g, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  function rrCustom(g, x, y, w, h, rTL, rTR, rBR, rBL) {
+    var maxR = Math.min(w / 2, h / 2);
+    rTL = Math.max(0, Math.min(rTL, maxR));
+    rTR = Math.max(0, Math.min(rTR, maxR));
+    rBR = Math.max(0, Math.min(rBR, maxR));
+    rBL = Math.max(0, Math.min(rBL, maxR));
+    g.beginPath();
+    g.moveTo(x + rTL, y);
+    g.lineTo(x + w - rTR, y);
+    g.arcTo(x + w, y, x + w, y + rTR, rTR);
+    g.lineTo(x + w, y + h - rBR);
+    g.arcTo(x + w, y + h, x + w - rBR, y + h, rBR);
+    g.lineTo(x + rBL, y + h);
+    g.arcTo(x, y + h, x, y + h - rBL, rBL);
+    g.lineTo(x, y + rTL);
+    g.arcTo(x, y, x + rTL, y, rTL);
+    g.closePath();
+  }
+
+  function mk() {
+    var c = document.createElement('canvas');
+    c.width = W * dpr;
+    c.height = H * dpr;
+    var g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { c: c, g: g };
+  }
+
+  /* ---------- scallion colour & thickness along length ---------- */
+  var STOPS = [
+    [0, [78, 158, 62]],
+    [0.35, [98, 174, 68]],
+    [0.66, [136, 200, 92]],
+    [0.76, [208, 230, 168]],
+    [0.84, [242, 247, 228]],
+    [1, [252, 252, 246]]
+  ];
+
+  function rgbAt(t) {
+    t = clamp(t, 0, 1);
+    for (var i = 1; i < STOPS.length; i++) {
+      if (t <= STOPS[i][0]) {
+        var a = STOPS[i - 1], b = STOPS[i];
+        var k = (t - a[0]) / (b[0] - a[0]);
+        return a[1].map(function (v, j) {
+          return Math.round(v + (b[1][j] - v) * k);
+        });
+      }
+    }
+    return STOPS[STOPS.length - 1][1];
+  }
+
+  function colorAt(s) {
+    var c = rgbAt(s / L);
+    return {
+      fill: 'rgb(' + c.join(',') + ')',
+      edge: 'rgb(' + c.map(function (v) { return Math.round(v * 0.65); }).join(',') + ')',
+      face: '#f3f8dc'
+    };
+  }
+
+  function thAt(s) {
+    var t = s / L, th = TH;
+    if (s < 32) th *= (0.38 + 0.62 * (s / 32));
+    if (t > 0.78) {
+      var u = Math.min(1, (t - 0.78) / 0.22);
+      th += 7.5 * u * u * (3 - 2 * u);
+    }
+    return th;
+  }
+
+  /* ---------- static art: bright wooden board & hot gukbap ttukbaegi ---------- */
+  var sceneBG, bowlBack, bowlFront;
+  var rootsSeed = [];
+  (function () {
+    for (var i = 0; i < 9; i++) {
+      rootsSeed.push([(i * 0.37) % 1, (i * 0.61) % 1]);
+    }
+  })();
+
+  function buildArt() {
+    // 1. Clean white canvas + bright wooden cutting board (#edd4b2)
+    var o = mk(), g = o.g;
+    g.fillStyle = BG;
+    g.fillRect(0, 0, W, H);
+
+    g.fillStyle = 'rgba(34, 39, 35, 0.055)';
+    rr(g, BOARD.x + 2, BOARD.y + 12, BOARD.w - 4, BOARD.h, 20);
+    g.fill();
+
+    g.fillStyle = '#cfa978';
+    rr(g, BOARD.x, BOARD.y + 9, BOARD.w, BOARD.h, 20);
+    g.fill();
+
+    g.fillStyle = '#edd4b2';
+    rr(g, BOARD.x, BOARD.y, BOARD.w, BOARD.h, 20);
+    g.fill();
+
+    g.strokeStyle = 'rgba(182, 138, 86, 0.16)';
+    g.lineWidth = 1.2;
+    [126, 168, 258, 304].forEach(function (gy, idx) {
+      g.beginPath();
+      g.moveTo(BOARD.x + 20, gy);
+      g.bezierCurveTo(
+        BOARD.x + 140, gy + (idx % 2 === 0 ? 4 : -4),
+        BOARD.x + 260, gy + (idx % 2 === 0 ? -3 : 3),
+        BOARD.x + BOARD.w - 20, gy
+      );
+      g.stroke();
+    });
+
+    g.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+    g.lineWidth = 1.5;
+    rr(g, BOARD.x + 1, BOARD.y + 1, BOARD.w - 2, BOARD.h - 2, 19);
+    g.stroke();
+
+    // Subtle knife groove mark on board
+    g.strokeStyle = 'rgba(148, 108, 64, 0.25)';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(K, BOARD.y + 22);
+    g.lineTo(K, BOARD.y + BOARD.h - 22);
+    g.stroke();
+
+    sceneBG = o.c;
+
+    // 2. Bowl Back (interior mouth & milky gukbap broth)
+    var oBack = mk(), gb = oBack.g;
+    gb.fillStyle = BG;
+    gb.fillRect(0, 0, W, H);
+
+    gb.fillStyle = '#2d211b';
+    gb.beginPath();
+    gb.ellipse(210, RIM_Y + 6, 134, 24, 0, 0, TAU);
+    gb.fill();
+
+    var broth = gb.createRadialGradient(210, RIM_Y + 8, 12, 210, RIM_Y + 8, 128);
+    broth.addColorStop(0, '#f8edd8');
+    broth.addColorStop(0.65, '#edd9b4');
+    broth.addColorStop(1, '#cfa978');
+    gb.fillStyle = broth;
+    gb.beginPath();
+    gb.ellipse(210, RIM_Y + 9, 126, 20, 0, 0, TAU);
+    gb.fill();
+
+    gb.fillStyle = 'rgba(232, 122, 62, 0.22)';
+    [
+      [165, RIM_Y + 8, 7, 2.2],
+      [245, RIM_Y + 11, 9, 2.6],
+      [198, RIM_Y + 14, 6, 2],
+      [268, RIM_Y + 7, 5, 1.8],
+      [142, RIM_Y + 11, 5, 1.8]
+    ].forEach(function (d) {
+      gb.beginPath();
+      gb.ellipse(d[0], d[1], d[2], d[3], 0, 0, TAU);
+      gb.fill();
+    });
+
+    bowlBack = oBack.c;
+
+    // 3. Bowl Front (front lip & stoneware body)
+    var oFront = mk(), b = oFront.g;
+    var BASE = RIM_Y + 112;
+
+    b.fillStyle = 'rgba(34, 39, 35, 0.09)';
+    b.beginPath();
+    b.ellipse(210, BASE + 10, 118, 8, 0, 0, TAU);
+    b.fill();
+
+    b.fillStyle = '#241b17';
+    rr(b, 152, BASE - 2, 116, 12, 4);
+    b.fill();
+
+    var body = b.createLinearGradient(80, 0, 340, 0);
+    body.addColorStop(0, '#2c221d');
+    body.addColorStop(0.32, '#4d3b32');
+    body.addColorStop(0.68, '#382a23');
+    body.addColorStop(1, '#261d18');
+    b.fillStyle = body;
+    b.beginPath();
+    b.moveTo(82, RIM_Y + 10);
+    b.bezierCurveTo(86, RIM_Y + 72, 110, BASE - 4, 142, BASE);
+    b.lineTo(278, BASE);
+    b.bezierCurveTo(310, BASE - 4, 334, RIM_Y + 72, 338, RIM_Y + 10);
+    b.closePath();
+    b.fill();
+
+    b.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    b.lineWidth = 3;
+    b.lineCap = 'round';
+    b.beginPath();
+    b.moveTo(100, RIM_Y + 38);
+    b.bezierCurveTo(104, RIM_Y + 70, 116, RIM_Y + 90, 132, RIM_Y + 100);
+    b.stroke();
+
+    b.fillStyle = '#30241f';
+    rr(b, 58, RIM_Y + 26, 26, 18, 8);
+    b.fill();
+    rr(b, 336, RIM_Y + 26, 26, 18, 8);
+    b.fill();
+
+    b.strokeStyle = '#4a382f';
+    b.lineWidth = 9;
+    b.lineCap = 'round';
+    b.beginPath();
+    b.ellipse(210, RIM_Y + 6, 134, 22, 0, 0.04, Math.PI - 0.04);
+    b.stroke();
+
+    b.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    b.lineWidth = 2;
+    b.beginPath();
+    b.ellipse(210, RIM_Y + 5, 133, 21, 0, 0.15, Math.PI - 0.15);
+    b.stroke();
+
+    bowlFront = oFront.c;
+  }
+
+  /* ---------- cylindrical cut piece drawing (straight cut ends & cross-section face) ---------- */
+  function drawPiece(g, x, y, len, th, rot, col, isLeafTip, isRootEnd) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+
+    var rLeft = isLeafTip ? Math.min(th * 0.45, len * 0.45) : 1.4;
+    var rRight = isRootEnd ? 3.2 : 1.4;
+
+    g.fillStyle = col.fill;
+    rrCustom(g, -len / 2, -th / 2, len, th, rLeft, rRight, rRight, rLeft);
+    g.fill();
+
+    g.strokeStyle = col.edge;
+    g.lineWidth = 0.9;
+    g.stroke();
+
+    if (len > 4) {
+      g.fillStyle = 'rgba(255, 255, 255, 0.3)';
+      rr(g, -len / 2 + 2, -th / 2 + th * 0.14, Math.max(1, len - 4), th * 0.17, 1.2);
+      g.fill();
+    }
+
+    var ew = Math.min(2.3, len * 0.32);
+    if (!isLeafTip && len > 2.5) {
+      g.fillStyle = col.face;
+      g.beginPath();
+      g.ellipse(-len / 2 + ew * 0.55, 0, ew, th * 0.45, 0, 0, TAU);
+      g.fill();
+      g.strokeStyle = col.edge;
+      g.lineWidth = 0.65;
+      g.stroke();
+    }
+    if (!isRootEnd && len > 2.5) {
+      g.fillStyle = col.face;
+      g.beginPath();
+      g.ellipse(len / 2 - ew * 0.55, 0, ew, th * 0.45, 0, 0, TAU);
+      g.fill();
+      g.strokeStyle = col.edge;
+      g.lineWidth = 0.65;
+      g.stroke();
+    }
+
+    if (isRootEnd) {
+      g.strokeStyle = '#d8cfb8';
+      g.lineWidth = 1.1;
+      g.lineCap = 'round';
+      var xt = len / 2;
+      for (var k = 0; k < rootsSeed.length; k++) {
+        var yy = (k - 4) * (th * 0.11);
+        g.beginPath();
+        g.moveTo(xt, yy);
+        g.quadraticCurveTo(
+          xt + 7,
+          yy + (k - 4) * 1.2,
+          xt + 12 + rootsSeed[k][0] * 10,
+          yy + (k - 4) * 3.2 + (rootsSeed[k][1] - 0.5) * 5
+        );
+        g.stroke();
+      }
+    }
+
+    g.restore();
+  }
+
+  /* ---------- game state ---------- */
+  var state = 'ready';
+  var headX = W - 46;
+  var lastCutS = 0;
+  var knifeT = 9;
+  var flash = 0;
+  var shake = 0;
+  var cuts = [];
+  var pieces = [];
+  var particles = [];
+  var labels = [];
+  var heap = [], steam = [], endT = 0, bowlT = 0, panelAt = 2, panelShown = false, res = null;
+  var bestScore = 0;
+
+  try {
+    bestScore = parseFloat(localStorage.getItem('chongchong-pa-free-best2') || '0') || 0;
+  } catch (e) {
+    bestScore = 0;
+  }
+
+  /* ---------- free-pace scoring: Fineness (50pts) + Uniformity (50pts) ---------- */
+  function calcStats() {
+    var count = pieces.length;
+    if (count === 0) {
+      return {
+        count: 0,
+        avgPct: 0,
+        stdDevPct: 0,
+        uniformityPct: 0,
+        thinScore: 0,
+        uniScore: 0,
+        score: 0
+      };
+    }
+
+    var sumPct = 0;
+    for (var i = 0; i < count; i++) {
+      sumPct += pieces[i].pct;
+    }
+    var avgPct = sumPct / count;
+
+    // 1. Fineness (잘게 썰기 - 50 pts):
+    // Average slice <= 2.2% of total scallion gets full 50 pts, scaling smoothly down as slices get larger.
+    var finenessRatio = clamp((12.0 - avgPct) / (12.0 - 2.2), 0, 1);
+    var choppedRatio = clamp(lastCutS / L, 0, 1);
+    var thinScore = Math.round(finenessRatio * 50 * (0.25 + 0.75 * choppedRatio) * 10) / 10;
+
+    // 2. Uniformity (일정한 두께 - 50 pts):
+    // Measured via Coefficient of Variation (stdDev / avgPct) relative to the player's own rhythm
+    var variance = 0;
+    for (var j = 0; j < count; j++) {
+      var d = pieces[j].pct - avgPct;
+      variance += d * d;
+    }
+    var stdDevPct = Math.sqrt(variance / count);
+    var cvRatio = avgPct > 0 ? stdDevPct / avgPct : 1;
+
+    var sampleFactor = clamp((count - 2) / 6, 0, 1);
+    var uniformityRatio = clamp(1 - cvRatio / 0.62, 0, 1) * sampleFactor;
+    var uniformityPct = Math.round(uniformityRatio * 100);
+    var uniScore = Math.round(uniformityRatio * 50 * 10) / 10;
+
+    var totalScore = Math.min(100, Math.round((thinScore + uniScore) * 10) / 10);
+
+    return {
+      count: count,
+      avgPct: avgPct,
+      stdDevPct: stdDevPct,
+      uniformityPct: uniformityPct,
+      thinScore: thinScore,
+      uniScore: uniScore,
+      score: totalScore
+    };
+  }
+
+  function updateHud() {
+    var count = pieces.length;
+    elCountHud.textContent = count + '조각';
+
+    if (count > 0) {
+      var lastPiece = pieces[count - 1];
+      elLastHud.textContent = lastPiece.pct.toFixed(1) + '%';
+      elLastHud.style.color = lastPiece.color;
+    } else {
+      elLastHud.textContent = '—';
+      elLastHud.style.color = '';
+    }
+
+    elBestHud.textContent = bestScore > 0 ? bestScore.toFixed(1) + '점' : '—';
+  }
+
+  function resetGame() {
+    headX = W - 46;
+    lastCutS = 0;
+    knifeT = 9;
+    flash = 0;
+    shake = 0;
+    cuts = [];
+    pieces = [];
+    particles = [];
+    labels = [];
+    heap = [];
+    steam = [];
+    endT = 0;
+    bowlT = 0;
+    panelShown = false;
+    res = null;
+    updateHud();
+  }
+
+  /* ---------- crisp web audio chopping sound ---------- */
+  var ac = null;
+  function audio() {
+    try {
+      if (!ac) {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (C) ac = new C();
+      }
+      if (ac && ac.state === 'suspended') ac.resume();
+    } catch (e) {}
+  }
+
+  function tak(isConsistent) {
+    if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(isConsistent ? 700 : 540, t);
+      o.frequency.exponentialRampToValueAtTime(145, t + 0.055);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.22, t + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
+      o.connect(g);
+      g.connect(ac.destination);
+      o.start(t);
+      o.stop(t + 0.075);
+
+      var len = Math.floor(ac.sampleRate * 0.028);
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      }
+      var n = ac.createBufferSource(), ng = ac.createGain();
+      n.buffer = buf;
+      ng.gain.value = 0.16;
+      n.connect(ng);
+      ng.connect(ac.destination);
+      n.start(t);
+    } catch (e) {}
+  }
+
+  /* ---------- cutting & tumbling pieces ---------- */
+  function addPiece(s0, s1, isFinalTail, badgeColor) {
+    var mid = (s0 + s1) / 2;
+    var len = s1 - s0;
+    var pct = (len / L) * 100;
+    var idx = pieces.length;
+    var col = colorAt(mid);
+    var th = thAt(mid);
+
+    var thinFactor = clamp(22 / Math.max(len, 4), 0.75, 1.85);
+    var dir = (idx % 2 === 0 ? -1 : 1) * (0.55 + Math.random() * 0.7);
+    var targetDy = dir * (4 + Math.random() * 14) * Math.min(thinFactor, 1.35);
+    var targetRot = (Math.random() - 0.5) * 0.55 + dir * 0.08;
+    var extraGap = 1.6 + Math.random() * 2.4;
+
+    pieces.push({
+      s0: s0,
+      s1: s1,
+      mid: mid,
+      len: len,
+      pct: pct,
+      color: badgeColor || '#58a825',
+      th: th,
+      col: col,
+      idx: idx,
+      cutAge: 0,
+      targetDy: targetDy,
+      targetRot: targetRot,
+      extraGap: extraGap,
+      isLeafTip: s0 < 2,
+      isRootEnd: !!isFinalTail
+    });
+  }
+
+  function say(text, col) {
+    if (labels.length > 3) labels.shift();
+    labels.push({
+      text: text,
+      col: col,
+      x: K + 6,
+      y: CY - 54,
+      life: 0.72
+    });
+  }
+
+  function cut() {
+    if (state !== 'play') return;
+    audio();
+    knifeT = 0;
+
+    var s = K - headX;
+    if (s <= lastCutS + MIN_SLICE || s >= L - 1) {
+      tak(false);
+      return;
+    }
+
+    var len = s - lastCutS;
+    var pct = (len / L) * 100;
+
+    // Color-code by consistency against the player's running average (percentage only, no words)
+    var isConsistent = false;
+    var col = '#58a825';
+
+    if (pieces.length >= 1) {
+      var sum = 0;
+      for (var k = 0; k < pieces.length; k++) sum += pieces[k].pct;
+      var runAvg = sum / pieces.length;
+      var relDiff = Math.abs(pct - runAvg) / Math.max(runAvg, 1.2);
+
+      if (relDiff <= 0.18) {
+        isConsistent = true;
+        col = '#58a825'; // Vibrant green: very consistent
+      } else if (relDiff <= 0.36) {
+        col = '#8ab82d'; // Yellow-green: moderate consistency
+      } else {
+        col = '#e59819'; // Warm amber/orange: uneven thickness
+      }
+    } else {
+      isConsistent = true;
+      col = '#58a825';
+    }
+
+    addPiece(lastCutS, s, false, col);
+    cuts.push(s);
+    flash = 1;
+    shake = isConsistent ? 2.4 : 1.5;
+    tak(isConsistent);
+
+    var burstCount = isConsistent ? 7 : 4;
+    for (var i = 0; i < burstCount; i++) {
+      particles.push({
+        x: K + (Math.random() - 0.5) * 6,
+        y: CY + (Math.random() - 0.5) * 22,
+        vx: (Math.random() - 0.65) * 135,
+        vy: (Math.random() - 0.5) * 125,
+        life: 0.28 + Math.random() * 0.2,
+        r: 1.4 + Math.random() * 1.6,
+        col: isConsistent ? '#6db332' : '#d5edb0'
+      });
+    }
+
+    // Percentage ONLY, no extra words
+    say(pct.toFixed(1) + '%', col);
+
+    lastCutS = s;
+    updateHud();
+  }
+
+  function endPlay() {
+    if (L - lastCutS > 1.5) {
+      addPiece(lastCutS, L, true, '#8ab82d');
+    }
+    state = 'ending';
+    endT = 0;
+    updateHud();
+  }
+
+  function rankOf(score) {
+    if (score >= 90) return '국밥집 수석 주방장';
+    if (score >= 78) return '칼질 리듬 마스터';
+    if (score >= 62) return '송송 다지기 고수';
+    if (score >= 42) return '든든한 집밥 칼질';
+    return '큼직큼직 찌개용 대파';
+  }
+
+  /* ---------- bowl garnish: actual cut pieces densely overlapping without gaps ---------- */
+  function startBowl() {
+    state = 'bowl';
+    bowlT = 0;
+    panelShown = false;
+    res = calcStats();
+
+    var count = pieces.length;
+    var items = [];
+
+    if (count > 0) {
+      var domeHeight = clamp((count - 6) * 0.65, 4, 24);
+      var spreadX = count <= 12 ? 78 : 96;
+      var spreadY = count <= 12 ? 10 : 14;
+
+      for (var i = 0; i < count; i++) {
+        var p = pieces[i];
+        var angle = i * 2.39996;
+        var radiusNorm = Math.sqrt((i + 0.5) / count);
+
+        var dx = Math.cos(angle) * radiusNorm * spreadX + (Math.random() - 0.5) * 8;
+        var baseDy = Math.sin(angle) * radiusNorm * spreadY;
+        var moundLift = (1 - radiusNorm * radiusNorm) * domeHeight;
+        var ty = RIM_Y + 9 + baseDy - moundLift;
+
+        var garnishLen = clamp(p.len * 0.82, 6, 86);
+        var garnishTh = clamp(p.th * (count >= 26 ? 0.62 : 0.74), 12, 22);
+
+        items.push({
+          len: garnishLen,
+          th: garnishTh,
+          col: p.col,
+          isLeafTip: p.isLeafTip,
+          isRootEnd: p.isRootEnd,
+          tx: 210 + dx,
+          ty: ty,
+          sx: 210 + dx * 1.12 + (Math.random() - 0.5) * 24,
+          rot: (Math.random() - 0.5) * 2.6,
+          spin: (Math.random() - 0.5) * 3.0
+        });
+      }
+
+      items.sort(function (a, b) {
+        return a.ty - b.ty;
+      });
+
+      var totalDropSpan = Math.min(0.95, 0.3 + count * 0.016);
+      var step = totalDropSpan / Math.max(items.length, 1);
+      for (var j = 0; j < items.length; j++) {
+        items[j].delay = 0.18 + j * step;
+        items[j].dur = 0.34;
+      }
+      panelAt = 0.18 + totalDropSpan + 0.65;
+    } else {
+      panelAt = 0.75;
+    }
+
+    heap = items;
+
+    steam = [];
+    for (var s = 0; s < 5; s++) {
+      steam.push({
+        x: 165 + s * 22 + (Math.random() - 0.5) * 10,
+        phase: s * 1.3
+      });
+    }
+  }
+
+  function showResult() {
+    panelShown = true;
+    var score = res.score;
+    var isNew = false;
+    if (score > bestScore && res.count > 0) {
+      bestScore = score;
+      isNew = true;
+      try {
+        localStorage.setItem('chongchong-pa-free-best2', String(bestScore));
+      } catch (e) {}
+    }
+
+    elRank.textContent = rankOf(score);
+    if (res.count === 0) {
+      elDetail.textContent = '파를 한 번도 자르지 못했어요. 가볍게 탭해 보세요!';
+    } else if (res.thinScore >= 40 && res.uniScore >= 40) {
+      elDetail.textContent = '잘기도 일정함도 완벽한 국밥 고명이에요!';
+    } else if (res.uniScore > res.thinScore + 8) {
+      elDetail.textContent = '두께가 정말 일정해요! 조금 더 잘게 썰면 만점!';
+    } else if (res.thinScore > res.uniScore + 8) {
+      elDetail.textContent = '엄청 잘게 썰었어요! 간격을 일정하게 맞추면 최고예요!';
+    } else {
+      elDetail.textContent = '내 페이스대로 잘게, 일정하게 썰수록 점수가 올라가요';
+    }
+
+    elThinPts.textContent = res.thinScore.toFixed(1);
+    elThinSub.textContent = res.count > 0 ? '평균 비율 ' + res.avgPct.toFixed(1) + '%' : '기록 없음';
+
+    elUniPts.textContent = res.uniScore.toFixed(1);
+    elUniSub.textContent = res.count >= 2
+      ? '일정함 ' + res.uniformityPct + '% (±' + res.stdDevPct.toFixed(1) + '%)'
+      : '조각 부족';
+
+    elCount.textContent = res.count;
+    elAvgLine.textContent = res.count > 0 ? '평균 ' + res.avgPct.toFixed(1) + '%' : '';
+
+    // Slice percentage distribution mini bar chart
+    elBars.innerHTML = '';
+    if (res.count > 0) {
+      var maxPct = 10;
+      for (var k = 0; k < pieces.length; k++) {
+        if (pieces[k].pct > maxPct) maxPct = pieces[k].pct;
+      }
+      for (var i = 0; i < pieces.length; i++) {
+        var pp = pieces[i].pct;
+        var bar = document.createElement('i');
+        var hPx = clamp((pp / maxPct) * 26, 3, 26);
+        var relDiff = res.avgPct > 0 ? Math.abs(pp - res.avgPct) / res.avgPct : 0;
+        bar.style.height = hPx + 'px';
+        bar.style.background = relDiff <= 0.18 ? '#6db332' : relDiff <= 0.36 ? '#8ab82d' : '#e59819';
+        elBars.appendChild(bar);
+      }
+    }
+
+    var note = '';
+    if (isNew) {
+      note = '최고 점수 신기록을 달성했어요!';
+    }
+    elNote.textContent = note;
+    elNote.hidden = !note;
+    elResult.hidden = false;
+    updateHud();
+
+    var t0 = performance.now();
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / 750);
+      var eased = 1 - Math.pow(1 - k, 3);
+      elScore.textContent = (score * eased).toFixed(1);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  function startGame() {
+    audio();
+    resetGame();
+    state = 'play';
+    elStart.hidden = true;
+    elResult.hidden = true;
+  }
+
+  /* ---------- update ---------- */
+  function update(dt) {
+    knifeT += dt;
+    flash = Math.max(0, flash - dt * 8);
+    shake = Math.max(0, shake - dt * 24);
+    var i;
+
+    if (state === 'play') {
+      headX -= V * dt;
+      if (headX + L <= K) {
+        endPlay();
+      }
+    } else if (state === 'ending') {
+      headX -= V * 0.25 * Math.max(0, 1 - endT * 1.6) * dt;
+      endT += dt;
+      if (endT > 0.85) {
+        startBowl();
+      }
+    }
+
+    for (i = 0; i < pieces.length; i++) {
+      pieces[i].cutAge += dt;
+    }
+
+    for (i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.93;
+      p.vy *= 0.93;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (i = labels.length - 1; i >= 0; i--) {
+      labels[i].life -= dt;
+      labels[i].y -= 28 * dt;
+      if (labels[i].life <= 0) labels.splice(i, 1);
+    }
+
+    if (state === 'bowl') {
+      bowlT += dt;
+      if (!panelShown && bowlT >= panelAt) {
+        showResult();
+      }
+    }
+  }
+
+  /* ---------- render ---------- */
+  function scallionPath(xa, xb) {
+    var xs = [], x;
+    for (x = xa; x < xb; x += 8) xs.push(x);
+    xs.push(xb);
+    ctx.beginPath();
+    for (var i = 0; i < xs.length; i++) {
+      var yt = CY - thAt(xs[i] - headX) / 2;
+      if (i === 0) ctx.moveTo(xs[i], yt);
+      else ctx.lineTo(xs[i], yt);
+    }
+    for (var j = xs.length - 1; j >= 0; j--) {
+      ctx.lineTo(xs[j], CY + thAt(xs[j] - headX) / 2);
+    }
+    ctx.closePath();
+  }
+
+  function drawCutPiecesInPlace() {
+    var totalCuts = pieces.length;
+    var cumulativeGap = 0;
+
+    var offsets = new Array(totalCuts);
+    for (var j = totalCuts - 1; j >= 0; j--) {
+      cumulativeGap += pieces[j].extraGap;
+      offsets[j] = -cumulativeGap;
+    }
+
+    for (var i = 0; i < totalCuts; i++) {
+      var p = pieces[i];
+      var settle = clamp(p.cutAge / 0.2, 0, 1);
+      var ease = 1 - Math.pow(1 - settle, 3);
+      var bounce = p.cutAge < 0.13 ? Math.sin((p.cutAge / 0.13) * Math.PI) * 3.8 : 0;
+
+      var px = headX + p.mid + offsets[i] * ease;
+      var py = CY + p.targetDy * ease - bounce;
+      var rot = p.targetRot * ease;
+      var drawLen = Math.max(2.6, p.len - 0.8);
+
+      if (px + drawLen / 2 < -40 || px - drawLen / 2 > W + 40) continue;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(70, 50, 25, 0.14)';
+      ctx.shadowBlur = 3;
+      ctx.shadowOffsetY = 2.5;
+      drawPiece(ctx, px, py, drawLen, p.th, rot, p.col, p.isLeafTip, p.isRootEnd);
+      ctx.restore();
+    }
+  }
+
+  function drawScallion() {
+    var xa = Math.max(headX + lastCutS, -30);
+    var xb = Math.min(headX + L, W + 30);
+    if (xb <= xa) return;
+
+    var g = ctx.createLinearGradient(headX, 0, headX + L, 0);
+    for (var i = 0; i < STOPS.length; i++) {
+      g.addColorStop(STOPS[i][0], 'rgb(' + STOPS[i][1].join(',') + ')');
+    }
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(70, 50, 25, 0.18)';
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = g;
+    scallionPath(xa, xb);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    scallionPath(xa, xb);
+    ctx.clip();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(xa, CY - 8);
+    ctx.lineTo(xb, CY - 8);
+    ctx.stroke();
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(25, 65, 25, 0.14)';
+    [-4, 3, 9].forEach(function (o) {
+      ctx.beginPath();
+      ctx.moveTo(xa, CY + o);
+      ctx.lineTo(xb, CY + o);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = 'rgba(40, 75, 32, 0.5)';
+    scallionPath(xa, xb);
+    ctx.stroke();
+
+    if (lastCutS > 0 && xa > -30) {
+      ctx.strokeStyle = 'rgba(255, 255, 245, 0.92)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(xa, CY - thAt(lastCutS) / 2);
+      ctx.lineTo(xa, CY + thAt(lastCutS) / 2);
+      ctx.stroke();
+    }
+
+    var xt = headX + L;
+    if (xt < W + 40 && xt > -20) {
+      ctx.strokeStyle = '#d8cfb8';
+      ctx.lineWidth = 1.1;
+      ctx.lineCap = 'round';
+      for (var k = 0; k < rootsSeed.length; k++) {
+        var yy = CY + (k - 4) * 3.4;
+        ctx.beginPath();
+        ctx.moveTo(xt, yy);
+        ctx.quadraticCurveTo(
+          xt + 8,
+          yy + (k - 4) * 1.5,
+          xt + 14 + rootsSeed[k][0] * 12,
+          yy + (k - 4) * 4 + (rootsSeed[k][1] - 0.5) * 6
+        );
+        ctx.stroke();
+      }
+    }
+  }
+
+  /* ---------- 1st-person knife (handle at bottom towards player) ---------- */
+  function drawKnife() {
+    var press = knifeT < 0.11 ? Math.sin((knifeT / 0.11) * Math.PI) : 0;
+    var liftY = (1 - press) * -9;
+    var shadowOffset = 9 * (1 - press * 0.85) + 1.5;
+
+    // Cutting guide line
+    ctx.save();
+    ctx.strokeStyle = 'rgba(109, 179, 50, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(K, BOARD.y + 24);
+    ctx.lineTo(K, CY - 26);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(K, liftY);
+
+    var bladeTop = CY - 24;
+    var bladeBot = 374;
+
+    // Drop shadow
+    ctx.fillStyle = 'rgba(55, 38, 18, ' + (0.14 + 0.08 * press) + ')';
+    ctx.beginPath();
+    ctx.moveTo(-4 + shadowOffset, bladeTop + 26 + shadowOffset * 0.5);
+    ctx.quadraticCurveTo(-5 + shadowOffset, bladeTop + 8 + shadowOffset * 0.4, 3 + shadowOffset, bladeTop + 2 + shadowOffset * 0.3);
+    ctx.lineTo(8 + shadowOffset, bladeBot + shadowOffset * 0.4);
+    ctx.lineTo(-5 + shadowOffset, bladeBot + shadowOffset * 0.4);
+    ctx.closePath();
+    ctx.fill();
+    rr(ctx, -9 + shadowOffset, 386 + shadowOffset * 0.35, 22, 136, 10);
+    ctx.fill();
+
+    // Chef knife blade
+    var bg = ctx.createLinearGradient(-8, 0, 8, 0);
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(0.28, '#e3e8ec');
+    bg.addColorStop(0.75, '#bfc8ce');
+    bg.addColorStop(1, '#98a3aa');
+
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.moveTo(-7, bladeTop + 28);
+    ctx.quadraticCurveTo(-6, bladeTop + 7, 3, bladeTop);
+    ctx.lineTo(7, bladeTop + 4);
+    ctx.lineTo(8, bladeBot);
+    ctx.lineTo(-7, bladeBot);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-6.2, bladeBot - 2);
+    ctx.lineTo(-6.2, bladeTop + 28);
+    ctx.quadraticCurveTo(-5.3, bladeTop + 8, 2.5, bladeTop + 1);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(85, 96, 104, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-7, bladeTop + 28);
+    ctx.quadraticCurveTo(-6, bladeTop + 7, 3, bladeTop);
+    ctx.lineTo(7, bladeTop + 4);
+    ctx.lineTo(8, bladeBot);
+    ctx.lineTo(-7, bladeBot);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Metal bolster
+    var bol = ctx.createLinearGradient(-10, 0, 10, 0);
+    bol.addColorStop(0, '#dce2e6');
+    bol.addColorStop(0.5, '#aeb8bf');
+    bol.addColorStop(1, '#848f96');
+    ctx.fillStyle = bol;
+    rr(ctx, -9, bladeBot - 2, 19, 14, 3);
+    ctx.fill();
+
+    // Ergonomic wooden handle at bottom
+    var hg = ctx.createLinearGradient(-12, 0, 13, 0);
+    hg.addColorStop(0, '#a36b46');
+    hg.addColorStop(0.38, '#855334');
+    hg.addColorStop(0.8, '#663e25');
+    hg.addColorStop(1, '#4f2f1b');
+
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.moveTo(-9, 386);
+    ctx.lineTo(10, 386);
+    ctx.bezierCurveTo(12, 425, 13, 475, 11, 514);
+    ctx.quadraticCurveTo(10, 524, 0.5, 524);
+    ctx.quadraticCurveTo(-9, 524, -10, 514);
+    ctx.bezierCurveTo(-12, 475, -11, 425, -9, 386);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 224, 192, 0.24)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-4, 394);
+    ctx.lineTo(-5, 510);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(58, 34, 19, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-9, 386);
+    ctx.lineTo(10, 386);
+    ctx.bezierCurveTo(12, 425, 13, 475, 11, 514);
+    ctx.quadraticCurveTo(10, 524, 0.5, 524);
+    ctx.quadraticCurveTo(-9, 524, -10, 514);
+    ctx.bezierCurveTo(-12, 475, -11, 425, -9, 386);
+    ctx.closePath();
+    ctx.stroke();
+
+    [414, 452, 490].forEach(function (ry) {
+      ctx.fillStyle = '#e5c166';
+      ctx.beginPath();
+      ctx.arc(0.5, ry, 2.7, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(90, 62, 20, 0.5)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    });
+
+    ctx.restore();
+
+    if (flash > 0) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 245, ' + flash + ')';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(K, CY - 32);
+      ctx.lineTo(K, CY + 32);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawFx() {
+    var i;
+    for (i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      ctx.globalAlpha = clamp(p.life * 2.5, 0, 1);
+      ctx.fillStyle = p.col;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Percentage-only floating popup with consistency color coding
+    ctx.font = '25px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    for (i = 0; i < labels.length; i++) {
+      var b = labels[i];
+      ctx.globalAlpha = clamp(b.life * 1.9, 0, 1);
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+      ctx.strokeText(b.text, b.x, b.y);
+      ctx.fillStyle = b.col;
+      ctx.fillText(b.text, b.x, b.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPlayScene() {
+    ctx.save();
+    if (shake > 0.05) {
+      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    }
+    ctx.drawImage(sceneBG, 0, 0, W, H);
+    drawCutPiecesInPlace();
+    drawScallion();
+    drawKnife();
+    drawFx();
+    ctx.restore();
+  }
+
+  function drawBowlScene() {
+    ctx.drawImage(bowlBack, 0, 0, W, H);
+
+    for (var i = 0; i < heap.length; i++) {
+      var r = heap[i];
+      var t = bowlT - r.delay;
+      if (t <= 0) continue;
+      var p = clamp(t / r.dur, 0, 1);
+      var ease = 1 - Math.pow(1 - p, 2.5);
+      var x, y;
+      if (p < 1) {
+        x = r.sx + (r.tx - r.sx) * ease;
+        y = -24 + (r.ty + 24) * (p * p);
+      } else {
+        x = r.tx;
+        y = r.ty;
+      }
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(60, 40, 20, 0.14)';
+      ctx.shadowBlur = 3;
+      ctx.shadowOffsetY = 1.8;
+      drawPiece(ctx, x, y, r.len, r.th, r.rot + (1 - ease) * r.spin, r.col, r.isLeafTip, r.isRootEnd);
+      ctx.restore();
+    }
+
+    ctx.drawImage(bowlFront, 0, 0, W, H);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(160, 172, 165, 0.34)';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    for (var s = 0; s < steam.length; s++) {
+      var st = steam[s];
+      var cycle = (bowlT * 0.65 + st.phase) % 1;
+      var alpha = Math.sin(cycle * Math.PI) * 0.45;
+      if (alpha <= 0.02) continue;
+      ctx.globalAlpha = alpha;
+      var baseY = RIM_Y - 22 - cycle * 48;
+      var wave = Math.sin(cycle * Math.PI * 2 + st.phase) * 6;
+      ctx.beginPath();
+      ctx.moveTo(st.x, baseY + 18);
+      ctx.quadraticCurveTo(st.x + wave, baseY + 9, st.x - wave * 0.6, baseY);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    drawPlayScene();
+    if (state === 'bowl') {
+      ctx.globalAlpha = clamp(bowlT / 0.3, 0, 1);
+      drawBowlScene();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /* ---------- loop & input ---------- */
+  var last = 0;
+  function frame(ts) {
+    var dt = Math.min(0.05, (ts - last) / 1000 || 0);
+    last = ts;
+    update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  cv.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    cut();
+  });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' && state === 'play') {
+      e.preventDefault();
+      if (!e.repeat) cut();
+    }
+  });
+
+  document.getElementById('btnStart').addEventListener('click', startGame);
+  document.getElementById('btnAgain').addEventListener('click', startGame);
+
+  buildArt();
+  resetGame();
+  requestAnimationFrame(function (ts) {
+    last = ts;
+    frame(ts);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      render();
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
