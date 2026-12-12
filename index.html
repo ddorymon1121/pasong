@@ -435,7 +435,7 @@ document.addEventListener('touchend', (e) => {
 
   var cv = document.getElementById('cv');
   var ctx = cv.getContext('2d');
-  var dpr = Math.min(window.devicePixelRatio || 1, 3);
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = W * dpr;
   cv.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -959,12 +959,16 @@ document.addEventListener('touchend', (e) => {
     });
   }
 
-  function cut() {
+  function cut(ev) {
     if (state !== 'play') return;
     audio();
     knifeT = 0;
 
-    var s = K - headX;
+    /* 탭한 순간의 실제 파 위치로 보정 (프레임이 느린 브라우저에서도 간격이 흔들리지 않게) */
+    var now = performance.now();
+    var et = (ev && ev.timeStamp && Math.abs(ev.timeStamp - now) < 1000) ? ev.timeStamp : now;
+    var ahead = clamp((et - last) / 1000, 0, 0.05);
+    var s = K - (headX - V * ahead);
     if (s <= lastCutS + MIN_SLICE || s >= L - 1) {
       tak(false);
       return;
@@ -1274,7 +1278,7 @@ document.addEventListener('touchend', (e) => {
 
       ctx.save();
       ctx.shadowColor = 'rgba(70, 50, 25, 0.14)';
-      ctx.shadowBlur = 3;
+      ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 2.5;
       drawPiece(ctx, px, py, drawLen, p.th, rot, p.col, p.isLeafTip, p.isRootEnd);
       ctx.restore();
@@ -1552,7 +1556,7 @@ document.addEventListener('touchend', (e) => {
 
       ctx.save();
       ctx.shadowColor = 'rgba(60, 40, 20, 0.14)';
-      ctx.shadowBlur = 3;
+      ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 1.8;
       drawPiece(ctx, x, y, r.len, r.th, r.rot + (1 - ease) * r.spin, r.col, r.isLeafTip, r.isRootEnd);
       ctx.restore();
@@ -1602,13 +1606,13 @@ document.addEventListener('touchend', (e) => {
 
   cv.addEventListener('pointerdown', function (e) {
     e.preventDefault();
-    cut();
+    cut(e);
   });
 
   window.addEventListener('keydown', function (e) {
     if (e.code === 'Space' && state === 'play') {
       e.preventDefault();
-      if (!e.repeat) cut();
+      if (!e.repeat) cut(e);
     }
   });
 
