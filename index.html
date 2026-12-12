@@ -3,334 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>파자르기</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap">
-<style>
-:root {
-  --bg: #f7f8f3;
-  --panel: #ffffff;
-  --line: #e4e7de;
-  --ink: #222723;
-  --mute: #747e77;
-  --leaf: #6db332;
-  --leaf-hover: #5c9e26;
-  --chili: #e65339;
-  --amber: #e59819;
-  --font-d: 'Do Hyeon', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --font-b: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  color-scheme: light;
-  html, body, .stage, canvas, button {
-  touch-action: manipulation;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
-}
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html, body {
-  background: var(--bg);
-  color: var(--ink);
-}
-body {
-  margin: 0;
-  font-family: var(--font-b);
-  font-size: 14px;
-  padding-block: 16px 26px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  -webkit-font-smoothing: antialiased;
-}
-.wrap {
-  max-width: 460px;
-  margin: 0 auto;
-}
-header {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-h1 {
-  font: 400 32px/1.1 var(--font-d);
-  margin: 0;
-  color: var(--leaf);
-  letter-spacing: .01em;
-}
-.sub {
-  margin: 0;
-  color: var(--mute);
-  font-size: 13px;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 12px 0;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 2px 10px;
-  box-shadow: 0 2px 8px rgba(34, 39, 35, 0.025);
-}
-.stats > div {
-  padding: 8px 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  text-align: center;
-}
-.stats > div + div {
-  border-left: 1px solid var(--line);
-}
-.k {
-  font-size: 11.5px;
-  color: var(--mute);
-  white-space: nowrap;
-}
-.v {
-  font: 400 22px/1.05 var(--font-d);
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-.v.good { color: var(--leaf); }
-.v.warn { color: var(--amber); }
-
-.stage {
-  position: relative;
-  border-radius: 18px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  box-shadow: 0 8px 24px rgba(34, 39, 35, 0.045);
-  line-height: 0;
-}
-canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 420 / 560;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  cursor: pointer;
-}
-.overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding: 24px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  color: var(--ink);
-  line-height: 1.5;
-  text-align: center;
-}
-.overlay h2 {
-  font: 400 32px/1.1 var(--font-d);
-  margin: 0;
-  color: var(--ink);
-}
-.rules {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-  font-size: 14.5px;
-  text-align: left;
-  color: var(--ink);
-}
-.rules li {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-}
-.rules li::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--leaf);
-  transform: translateY(-1px);
-}
-.btn {
-  font: 400 22px/1 var(--font-d);
-  color: #ffffff;
-  background: var(--leaf);
-  border: 0;
-  border-radius: 12px;
-  padding: 13px 32px;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(109, 179, 50, 0.28);
-  transition: background 0.15s ease, transform 0.1s ease;
-}
-.btn:hover { background: var(--leaf-hover); }
-.btn:active { transform: scale(0.98); }
-.btn:focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px; }
-
-.result {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 22px 16px 16px;
-  background: linear-gradient(to top, rgba(255, 255, 255, 0.99) 86%, rgba(255, 255, 255, 0));
-  display: grid;
-  gap: 10px;
-  line-height: 1.35;
-  text-align: center;
-  animation: rise .4s ease-out both;
-}
-@keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
-}
-.score-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-.score-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--mute);
-  letter-spacing: 0.04em;
-}
-.score-big {
-  font: 400 84px/.88 var(--font-d);
-  color: var(--leaf);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  text-shadow: 0 4px 14px rgba(109, 179, 50, 0.16);
-}
-.score-big small {
-  font-size: 24px;
-  color: var(--mute);
-  margin-left: 2px;
-}
-.rank {
-  font: 400 22px/1.15 var(--font-d);
-  color: var(--ink);
-  margin-top: 2px;
-}
-.detail {
-  font-size: 12.5px;
-  color: var(--mute);
-}
-.breakdown {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-.b-card {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  padding: 8px 10px;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.b-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-}
-.b-title {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--mute);
-}
-.b-pts {
-  font: 400 19px/1 var(--font-d);
-  color: var(--leaf);
-  font-variant-numeric: tabular-nums;
-}
-.b-pts small {
-  font-size: 12px;
-  color: var(--mute);
-}
-.b-sub {
-  font-size: 11.5px;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-.dist-wrap {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 6px 8px 5px;
-}
-.dist-head {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10.5px;
-  color: var(--mute);
-  margin-bottom: 4px;
-}
-.dist-bars {
-  height: 28px;
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-}
-.dist-bars i {
-  flex: 1;
-  min-width: 2px;
-  border-radius: 2px 2px 0 0;
-  min-height: 3px;
-}
-.note {
-  font-size: 12px;
-  color: var(--chili);
-  font-weight: 700;
-}
-.res-btn {
-  display: flex;
-}
-.res-btn .btn {
-  width: 100%;
-  font-size: 21px;
-  padding: 12px 20px;
-}
-.hint {
-  margin: 10px 2px 0;
-  color: var(--mute);
-  font-size: 12.5px;
-  text-align: center;
-}
-</style>
-</head>
-<body>
-
-<main class="wrap">
-  <header>
-    <h1>파자르기</h1>
-    <p class="sub">연타로 일정하게 썰기!</p>
-  </header>
-
-  <div class="stats" role="status">
-    <div><span class="k">조각 수</span><span class="v" id="hCount">0조각</span></div>
-    <div><span class="k">직전 비율</span><span class="v" id="hLast">—</span></div>
-    <div><span class="k">최고 점수</span><span class="v" id="hBest">—</span></div>
-  </div>
-
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>파자르기</title>
+<title>파송송 게임</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700;900&display=swap">
 <style>
 :root {
@@ -668,7 +341,7 @@ canvas {
 
 <main class="wrap">
   <header>
-    <h1>파자르기</h1>
+    <h1>파송송 게임</h1>
     <p class="sub">연타로 일정하게 썰기!</p>
   </header>
 
@@ -683,7 +356,7 @@ canvas {
 
     <div class="overlay" id="start">
       <div class="start-badge">🔪 국밥 고명 챌린지</div>
-      <h2 class="start-title">파자르기</h2>
+      <h2 class="start-title">파송송 게임</h2>
       <p class="start-punchline">연타로 <span>일정하게</span> 썰기!</p>
       <button class="btn btn-play" id="btnStart" type="button">자르기 시작</button>
     </div>
@@ -729,8 +402,8 @@ canvas {
   <p class="hint">화면을 눌러 내 리듬대로 썰어보세요.</p>
 </main>
 
-
 <script>
+// 모바일 Safari 연타 시 더블탭 확대 및 입력 씹힘 방지
 document.addEventListener('dblclick', (e) => {
   e.preventDefault();
 }, { passive: false });
@@ -743,6 +416,7 @@ document.addEventListener('touchend', (e) => {
   }
   lastTouchEnd = now;
 }, { passive: false });
+
 (function () {
   'use strict';
 
@@ -882,7 +556,6 @@ document.addEventListener('touchend', (e) => {
   })();
 
   function buildArt() {
-    // 1. Clean white canvas + bright wooden cutting board (#edd4b2)
     var o = mk(), g = o.g;
     g.fillStyle = BG;
     g.fillRect(0, 0, W, H);
@@ -917,7 +590,6 @@ document.addEventListener('touchend', (e) => {
     rr(g, BOARD.x + 1, BOARD.y + 1, BOARD.w - 2, BOARD.h - 2, 19);
     g.stroke();
 
-    // Subtle knife groove mark on board
     g.strokeStyle = 'rgba(148, 108, 64, 0.25)';
     g.lineWidth = 1.5;
     g.beginPath();
@@ -927,7 +599,6 @@ document.addEventListener('touchend', (e) => {
 
     sceneBG = o.c;
 
-    // 2. Bowl Back (interior mouth & milky gukbap broth)
     var oBack = mk(), gb = oBack.g;
     gb.fillStyle = BG;
     gb.fillRect(0, 0, W, H);
@@ -961,7 +632,6 @@ document.addEventListener('touchend', (e) => {
 
     bowlBack = oBack.c;
 
-    // 3. Bowl Front (front lip & stoneware body)
     var oFront = mk(), b = oFront.g;
     var BASE = RIM_Y + 112;
 
@@ -1018,7 +688,7 @@ document.addEventListener('touchend', (e) => {
     bowlFront = oFront.c;
   }
 
-  /* ---------- cylindrical cut piece drawing (straight cut ends & cross-section face) ---------- */
+  /* ---------- cylindrical cut piece drawing ---------- */
   function drawPiece(g, x, y, len, th, rot, col, isLeafTip, isRootEnd) {
     g.save();
     g.translate(x, y);
@@ -1068,7 +738,7 @@ document.addEventListener('touchend', (e) => {
       var xt = len / 2;
       for (var k = 0; k < rootsSeed.length; k++) {
         var yy = (k - 4) * (th * 0.11);
-        g.beginPath();
+        ctx.beginPath();
         g.moveTo(xt, yy);
         g.quadraticCurveTo(
           xt + 7,
@@ -1103,7 +773,6 @@ document.addEventListener('touchend', (e) => {
     bestScore = 0;
   }
 
-  /* ---------- free-pace scoring: Fineness (50pts) + Uniformity (50pts) ---------- */
   function calcStats() {
     var count = pieces.length;
     if (count === 0) {
@@ -1124,14 +793,10 @@ document.addEventListener('touchend', (e) => {
     }
     var avgPct = sumPct / count;
 
-    // 1. Fineness (잘게 썰기 - 50 pts):
-    // Average slice <= 2.2% of total scallion gets full 50 pts, scaling smoothly down as slices get larger.
     var finenessRatio = clamp((12.0 - avgPct) / (12.0 - 2.2), 0, 1);
     var choppedRatio = clamp(lastCutS / L, 0, 1);
     var thinScore = Math.round(finenessRatio * 50 * (0.25 + 0.75 * choppedRatio) * 10) / 10;
 
-    // 2. Uniformity (일정한 두께 - 50 pts):
-    // Measured via Coefficient of Variation (stdDev / avgPct) relative to the player's own rhythm
     var variance = 0;
     for (var j = 0; j < count; j++) {
       var d = pieces[j].pct - avgPct;
@@ -1295,7 +960,6 @@ document.addEventListener('touchend', (e) => {
     var len = s - lastCutS;
     var pct = (len / L) * 100;
 
-    // Color-code by consistency against the player's running average (percentage only, no words)
     var isConsistent = false;
     var col = '#58a825';
 
@@ -1307,11 +971,11 @@ document.addEventListener('touchend', (e) => {
 
       if (relDiff <= 0.18) {
         isConsistent = true;
-        col = '#58a825'; // Vibrant green: very consistent
+        col = '#58a825';
       } else if (relDiff <= 0.36) {
-        col = '#8ab82d'; // Yellow-green: moderate consistency
+        col = '#8ab82d';
       } else {
-        col = '#e59819'; // Warm amber/orange: uneven thickness
+        col = '#e59819';
       }
     } else {
       isConsistent = true;
@@ -1337,7 +1001,6 @@ document.addEventListener('touchend', (e) => {
       });
     }
 
-    // Percentage ONLY, no extra words
     say(pct.toFixed(1) + '%', col);
 
     lastCutS = s;
@@ -1361,7 +1024,7 @@ document.addEventListener('touchend', (e) => {
     return '큼직큼직 찌개용 대파';
   }
 
-  /* ---------- bowl garnish: actual cut pieces densely overlapping without gaps ---------- */
+  /* ---------- bowl garnish ---------- */
   function startBowl() {
     state = 'bowl';
     bowlT = 0;
@@ -1465,7 +1128,6 @@ document.addEventListener('touchend', (e) => {
     elCount.textContent = res.count;
     elAvgLine.textContent = res.count > 0 ? '평균 ' + res.avgPct.toFixed(1) + '%' : '';
 
-    // Slice percentage distribution mini bar chart
     elBars.innerHTML = '';
     if (res.count > 0) {
       var maxPct = 10;
@@ -1679,13 +1341,12 @@ document.addEventListener('touchend', (e) => {
     }
   }
 
-  /* ---------- 1st-person knife (handle at bottom towards player) ---------- */
+  /* ---------- 1st-person knife ---------- */
   function drawKnife() {
     var press = knifeT < 0.11 ? Math.sin((knifeT / 0.11) * Math.PI) : 0;
     var liftY = (1 - press) * -9;
     var shadowOffset = 9 * (1 - press * 0.85) + 1.5;
 
-    // Cutting guide line
     ctx.save();
     ctx.strokeStyle = 'rgba(109, 179, 50, 0.35)';
     ctx.lineWidth = 1.5;
@@ -1702,7 +1363,6 @@ document.addEventListener('touchend', (e) => {
     var bladeTop = CY - 24;
     var bladeBot = 374;
 
-    // Drop shadow
     ctx.fillStyle = 'rgba(55, 38, 18, ' + (0.14 + 0.08 * press) + ')';
     ctx.beginPath();
     ctx.moveTo(-4 + shadowOffset, bladeTop + 26 + shadowOffset * 0.5);
@@ -1714,7 +1374,6 @@ document.addEventListener('touchend', (e) => {
     rr(ctx, -9 + shadowOffset, 386 + shadowOffset * 0.35, 22, 136, 10);
     ctx.fill();
 
-    // Chef knife blade
     var bg = ctx.createLinearGradient(-8, 0, 8, 0);
     bg.addColorStop(0, '#ffffff');
     bg.addColorStop(0.28, '#e3e8ec');
@@ -1750,7 +1409,6 @@ document.addEventListener('touchend', (e) => {
     ctx.closePath();
     ctx.stroke();
 
-    // Metal bolster
     var bol = ctx.createLinearGradient(-10, 0, 10, 0);
     bol.addColorStop(0, '#dce2e6');
     bol.addColorStop(0.5, '#aeb8bf');
@@ -1759,7 +1417,6 @@ document.addEventListener('touchend', (e) => {
     rr(ctx, -9, bladeBot - 2, 19, 14, 3);
     ctx.fill();
 
-    // Ergonomic wooden handle at bottom
     var hg = ctx.createLinearGradient(-12, 0, 13, 0);
     hg.addColorStop(0, '#a36b46');
     hg.addColorStop(0.38, '#855334');
@@ -1833,7 +1490,6 @@ document.addEventListener('touchend', (e) => {
     }
     ctx.globalAlpha = 1;
 
-    // Percentage-only floating popup with consistency color coding
     ctx.font = '25px ' + FONT;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1946,17 +1602,19 @@ document.addEventListener('touchend', (e) => {
   document.getElementById('btnStart').addEventListener('click', startGame);
   document.getElementById('btnAgain').addEventListener('click', startGame);
 
-  buildArt();
-  resetGame();
-  requestAnimationFrame(function (ts) {
-    last = ts;
-    frame(ts);
-  });
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () {
-      render();
+  window.onload = function () {
+    buildArt();
+    resetGame();
+    requestAnimationFrame(function (ts) {
+      last = ts;
+      frame(ts);
     });
-  }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        render();
+      });
+    }
+  };
 })();
 </script>
 
