@@ -426,7 +426,7 @@ document.addEventListener('touchend', (e) => {
   var CY = 216;             // Scallion centerline Y
   var TH = 28;              // Base scallion thickness
   var L = 480;              // Comfortable scallion length in px
-  var V = 180;              // Smooth conveyor speed (px/s)
+  var V = 160;              // Smooth conveyor speed (px/s) - 낮출수록 쉬움
   var MIN_SLICE = 3.2;      // Minimum slice width in px
   var BG = '#ffffff';
   var BOARD = { x: 14, y: 94, w: 392, h: 254 };
@@ -768,7 +768,7 @@ document.addEventListener('touchend', (e) => {
   var bestScore = 0;
 
   try {
-    bestScore = parseFloat(localStorage.getItem('chongchong-pa-free-best2') || '0') || 0;
+    bestScore = parseFloat(localStorage.getItem('chongchong-pa-free-best4') || '0') || 0;
   } catch (e) {
     bestScore = 0;
   }
@@ -787,26 +787,39 @@ document.addEventListener('touchend', (e) => {
       };
     }
 
-    var sumPct = 0;
-    for (var i = 0; i < count; i++) {
-      sumPct += pieces[i].pct;
-    }
-    var avgPct = sumPct / count;
+    /* 마지막 뿌리 쪽 자투리는 점수 계산에서 제외 (화면/국밥에는 그대로 표시) */
+    var body = pieces.filter(function (p) { return !p.isRootEnd; });
+    if (body.length === 0) body = pieces;
+    var n = body.length;
 
-    var finenessRatio = clamp((12.0 - avgPct) / (12.0 - 2.2), 0, 1);
+    var sumPct = 0;
+    for (var i = 0; i < n; i++) {
+      sumPct += body[i].pct;
+    }
+    var avgPct = sumPct / n;
+
+    /* 잘게 썰기: 평균 4% 이하(약 25조각 이상)면 만점, 14% 이상이면 0점 */
+    var finenessRatio = clamp((14.0 - avgPct) / (14.0 - 4.0), 0, 1);
     var choppedRatio = clamp(lastCutS / L, 0, 1);
-    var thinScore = Math.round(finenessRatio * 50 * (0.25 + 0.75 * choppedRatio) * 10) / 10;
+    var thinScore = Math.round(finenessRatio * 50 * (0.4 + 0.6 * choppedRatio) * 10) / 10;
+
+    /* 일정한 두께: 첫 조각(리듬 잡는 중)은 6조각 이상일 때 제외 */
+    var core = n >= 6 ? body.slice(1) : body;
+    var coreAvg = 0;
+    for (var c = 0; c < core.length; c++) coreAvg += core[c].pct;
+    coreAvg /= core.length;
 
     var variance = 0;
-    for (var j = 0; j < count; j++) {
-      var d = pieces[j].pct - avgPct;
+    for (var j = 0; j < core.length; j++) {
+      var d = core[j].pct - coreAvg;
       variance += d * d;
     }
-    var stdDevPct = Math.sqrt(variance / count);
-    var cvRatio = avgPct > 0 ? stdDevPct / avgPct : 1;
+    var stdDevPct = Math.sqrt(variance / core.length);
+    var cvRatio = coreAvg > 0 ? stdDevPct / coreAvg : 1;
 
-    var sampleFactor = clamp((count - 2) / 6, 0, 1);
-    var uniformityRatio = clamp(1 - cvRatio / 0.85, 0, 1) * sampleFactor;
+    var sampleFactor = clamp((n - 2) / 6, 0, 1);
+    /* 일정함: 편차 5% 이하면 만점, 80% 이상이면 0점 */
+    var uniformityRatio = clamp(1 - (cvRatio - 0.05) / (0.80 - 0.05), 0, 1) * sampleFactor;
     var uniformityPct = Math.round(uniformityRatio * 100);
     var uniScore = Math.round(uniformityRatio * 50 * 10) / 10;
 
@@ -1100,7 +1113,7 @@ document.addEventListener('touchend', (e) => {
       bestScore = score;
       isNew = true;
       try {
-        localStorage.setItem('chongchong-pa-free-best2', String(bestScore));
+        localStorage.setItem('chongchong-pa-free-best4', String(bestScore));
       } catch (e) {}
     }
 
