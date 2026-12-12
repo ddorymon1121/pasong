@@ -1250,7 +1250,7 @@ document.addEventListener('touchend', (e) => {
       var p = pieces[i];
       var settle = clamp(p.cutAge / 0.2, 0, 1);
       var ease = 1 - Math.pow(1 - settle, 3);
-      var bounce = p.cutAge < 0.13 ? Math.sin((p.cutAge / 0.13) * Math.PI) * 3.8 : 0;
+      var bounce = p.cutAge < 0.13 ? Math.sin((p.cutAge / 0.13) * Math.PI) * 3.0 : 0;
 
       var px = headX + p.mid + offsets[i] * ease;
       var py = CY + p.targetDy * ease - bounce;
